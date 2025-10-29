@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Rota e Entrega - Logística Inteligente</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚛 Sistema de Rota e Entrega</h1>
+            <div class="header-info">
+                <span id="current-time"></span>
+                <span class="status-badge" id="system-status">Sistema Online</span>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Painel de Controle -->
+            <aside class="control-panel">
+                <div class="panel-section">
+                    <h2>📦 Nova Entrega</h2>
+                    <form id="delivery-form">
+                        <div class="form-group">
+                            <label>Origem:</label>
+                            <select id="origin" required>
+                                <option value="sao-paulo">Centro de Distribuição - São Paulo/SP</option>
+                                <option value="campinas">Loja de Atacado - Campinas/SP</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Destino:</label>
+                            <select id="destination" required>
+                                <option value="campinas">Loja de Atacado - Campinas/SP</option>
+                                <option value="jundiai">Cliente Final - Jundiaí/SP</option>
+                                <option value="sorocaba">Chegada - Sorocaba/SP</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo de Carga:</label>
+                            <select id="cargo-type" required>
+                                <option value="normal">Normal</option>
+                                <option value="perecivel">Perecível</option>
+                                <option value="fragil">Frágil</option>
+                                <option value="urgente">Urgente</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Veículo:</label>
+                            <select id="vehicle-type" required>
+                                <option value="moto">Moto</option>
+                                <option value="van">Van</option>
+                                <option value="caminhao">Caminhão Leve</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Iniciar Entrega</button>
+                    </form>
+                </div>
+
+                <div class="panel-section">
+                    <h2>📊 Estatísticas</h2>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Entregas Hoje:</span>
+                            <span class="stat-value" id="deliveries-today">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Em Rota:</span>
+                            <span class="stat-value" id="deliveries-active">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Concluídas:</span>
+                            <span class="stat-value" id="deliveries-completed">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Distância Total:</span>
+                            <span class="stat-value" id="total-distance">0 km</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h2>⚠️ Alertas e Imprevistos</h2>
+                    <div id="alerts-container" class="alerts-list">
+                        <p class="no-alerts">Nenhum alerta no momento</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Mapa e Rastreamento -->
+            <main class="map-section">
+                <div class="map-controls">
+                    <button class="btn btn-secondary" id="view-all-btn">Ver Todas as Rotas</button>
+                    <button class="btn btn-secondary" id="traffic-btn">Simular Trânsito</button>
+                    <button class="btn btn-secondary" id="weather-btn">Condições Climáticas</button>
+                </div>
+                
+                <div id="map"></div>
+
+                <div class="route-info" id="route-info" style="display: none;">
+                    <h3>📍 Informações da Rota</h3>
+                    <div class="route-details">
+                        <p><strong>Origem:</strong> <span id="info-origin">-</span></p>
+                        <p><strong>Destino:</strong> <span id="info-destination">-</span></p>
+                        <p><strong>Distância:</strong> <span id="info-distance">-</span></p>
+                        <p><strong>Tempo Estimado:</strong> <span id="info-time">-</span></p>
+                        <p><strong>Status:</strong> <span id="info-status" class="status-badge">-</span></p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <p class="progress-text"><span id="progress-percent">0</span>% concluído</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Lista de Entregas Ativas -->
+        <section class="deliveries-section">
+            <h2>🚚 Entregas Ativas</h2>
+            <div id="deliveries-list" class="deliveries-grid">
+                <p class="no-deliveries">Nenhuma entrega ativa no momento</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
