@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Rota e Entrega - Logística Inteligente</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>🚛 Sistema de Rota e Entrega</h1>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Entregas Hoje</span>
+                        <span class="stat-value" id="totalDeliveries">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Em Rota</span>
+                        <span class="stat-value" id="activeDeliveries">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Concluídas</span>
+                        <span class="stat-value" id="completedDeliveries">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="control-panel">
+                    <h2>📦 Nova Entrega</h2>
+                    <form id="deliveryForm">
+                        <div class="form-group">
+                            <label>Origem</label>
+                            <select id="origin">
+                                <option value="centro-distribuicao">Centro de Distribuição - São Paulo/SP</option>
+                                <option value="deposito-norte">Depósito Norte - Guarulhos/SP</option>
+                                <option value="deposito-sul">Depósito Sul - Santo André/SP</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Destino</label>
+                            <select id="destination">
+                                <option value="campinas">Loja de Atacado - Campinas/SP</option>
+                                <option value="jundiai">Cliente Final - Jundiaí/SP</option>
+                                <option value="sorocaba">Distribuidor - Sorocaba/SP</option>
+                                <option value="santos">Porto - Santos/SP</option>
+                                <option value="sjcampos">Indústria - São José dos Campos/SP</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Tipo de Carga</label>
+                            <select id="cargoType">
+                                <option value="normal">Normal</option>
+                                <option value="perecivel">Perecível 🧊</option>
+                                <option value="fragil">Frágil 📦</option>
+                                <option value="urgente">Urgente ⚡</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Veículo</label>
+                            <select id="vehicle">
+                                <option value="moto">Moto 🏍️</option>
+                                <option value="van">Van 🚐</option>
+                                <option value="caminhao">Caminhão 🚚</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn-primary">Iniciar Entrega</button>
+                    </form>
+                </div>
+
+                <div class="deliveries-list">
+                    <h2>📋 Entregas Ativas</h2>
+                    <div id="activeDeliveriesList"></div>
+                </div>
+            </div>
+
+            <div class="map-container">
+                <div class="map-header">
+                    <h2>🗺️ Mapa de Rotas em Tempo Real</h2>
+                    <div class="map-controls">
+                        <button class="btn-secondary" onclick="toggleTraffic()">🚦 Trânsito</button>
+                        <button class="btn-secondary" onclick="toggleWeather()">🌤️ Clima</button>
+                        <button class="btn-secondary" onclick="recalculateRoutes()">🔄 Recalcular</button>
+                    </div>
+                </div>
+                <div id="map"></div>
+                <div class="map-legend">
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #4CAF50;"></span>
+                        <span>Rota Normal</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #FF9800;"></span>
+                        <span>Trânsito Moderado</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #F44336;"></span>
+                        <span>Trânsito Intenso</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="alerts-panel">
+                    <h2>⚠️ Alertas e Imprevistos</h2>
+                    <div id="alertsList"></div>
+                </div>
+
+                <div class="weather-panel">
+                    <h2>🌤️ Condições Climáticas</h2>
+                    <div class="weather-info">
+                        <div class="weather-item">
+                            <span>São Paulo</span>
+                            <span class="weather-temp">24°C ☀️</span>
+                        </div>
+                        <div class="weather-item">
+                            <span>Campinas</span>
+                            <span class="weather-temp">22°C ⛅</span>
+                        </div>
+                        <div class="weather-item">
+                            <span>Sorocaba</span>
+                            <span class="weather-temp">21°C 🌧️</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analytics-panel">
+                    <h2>📊 Estatísticas</h2>
+                    <div class="analytics-grid">
+                        <div class="analytics-item">
+                            <span class="analytics-label">Tempo Médio</span>
+                            <span class="analytics-value" id="avgTime">2h 15min</span>
+                        </div>
+                        <div class="analytics-item">
+                            <span class="analytics-label">Distância Total</span>
+                            <span class="analytics-value" id="totalDistance">0 km</span>
+                        </div>
+                        <div class="analytics-item">
+                            <span class="analytics-label">Eficiência</span>
+                            <span class="analytics-value" id="efficiency">95%</span>
+                        </div>
+                        <div class="analytics-item">
+                            <span class="analytics-label">Combustível</span>
+                            <span class="analytics-value" id="fuel">⛽ 85%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notificationContainer"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
